@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval — Personal CS2 Performance Coach</title>
+<meta name="description" content="A personal Windows project for comparing KovaaK’s practice with completed Counter-Strike 2 matches. Learn how Interval uses match data and keeps records locally.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c0f279' d='M10 3h8L8 29H0zm13 0h8L21 29h-8z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--base:#0d1214;--panel:#151e20;--line:#303b3c;--soft:#b1bfbe;--bright:#f1f5f3;--accent:#c0f279;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--bright);font:1.04rem/1.65 "Segoe UI",Arial,sans-serif}
+header,main,footer{max-width:1220px;margin:auto;padding:0 4vw}
+a{color:inherit;text-underline-offset:5px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+nav,.row,.foot{display:flex;align-items:center;justify-content:space-between;gap:1.4rem}
+nav{min-height:84px;border-bottom:1px solid var(--line);font-size:.94rem}
+nav a,.logo{text-decoration:none}
+.logo{margin-right:auto;display:inline-flex;align-items:center;gap:1rem;font-weight:700;letter-spacing:-.05em;font-size:1.65rem}
+.logo:before{content:"";width:8px;height:24px;transform:skew(-22deg);background:var(--accent);box-shadow:12px 0 var(--accent);margin:0 .55rem 0 .25rem}
+.hero{display:grid;grid-template-columns:1fr 1.01fr;align-items:center;gap:5%;padding:clamp(4rem,9vw,8.5rem) 0}
+.eyebrow,.meta{font:500 .84rem/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:0;text-wrap:balance}
+h1{font-size:clamp(3.1rem,5.25vw,4.7rem);line-height:1.02;letter-spacing:-.055em;margin:1.2rem 0 1.45rem}
+h1 span{color:var(--accent)}
+h2{font-size:clamp(2rem,3.3vw,3rem)}
+h3{font-size:1.28rem}
+p{color:var(--soft);margin:.7rem 0 0}
+.lead{font-size:1.15rem;max-width:46ch}
+figure{margin:0;padding:clamp(1rem,2.4vw,2rem);background:linear-gradient(145deg,#1d2b25,#121a1c 72%);border:1px solid #35443f;border-radius:20px;box-shadow:0 22px 65px #0003}
+.meta{color:var(--soft);font-size:.8rem}
+.row{flex-wrap:wrap;gap:.45rem}
+.switch{display:flex;gap:.25rem;padding:4px;background:#0d1516;border-radius:10px;margin:1.4rem 0}
+button{color:var(--soft);border:0;background:transparent;border-radius:7px;cursor:pointer;line-height:1.2;font-family:inherit;font-size:.95rem;font-weight:600;flex:1;padding:.7rem .45rem}
+button[aria-pressed=true]{color:var(--accent);background:#2b3c31}
+button:hover{color:white}
+figure svg{width:100%;display:block;overflow:visible}
+.ends{display:flex;justify-content:space-between;font:normal .85rem var(--mono);color:var(--soft);margin-top:.75rem}
+figcaption{font-size:.96rem;line-height:1.5;color:var(--soft);margin-top:1.3rem;min-height:3em}
+strong{color:var(--bright)}
+article{padding:clamp(3rem,5vw,5rem) 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40% 1fr;gap:8%}
+article .eyebrow{margin-bottom:1.2rem}
+article p:first-child{margin-top:0}
+article p+p{margin-top:1rem}
+.step+.step{padding-top:1.5rem;margin-top:1.5rem;border-top:1px solid var(--line)}
+.foot{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--soft);font-size:.9rem}
+@media(max-width:840px){header,main,footer{padding:0 6vw}.hero,article{grid-template-columns:1fr;gap:2rem}.hero{padding:3rem 0}figure{padding:1.45rem}.lead{max-width:none}h1{max-width:14ch}nav{gap:1.1rem}}
+@media(max-width:540px){nav{min-height:70px;font-size:.9rem}nav a[href="#method"]{display:none}.logo{font-size:1.45rem}h1{font-size:clamp(2.5rem,11.8vw,3.45rem)}.foot{align-items:flex-start;flex-direction:column;gap:.7rem}figure{padding:1.05rem}.hero{gap:1.6rem}.meta{font-size:.76rem}article{gap:1.4rem}}
+</style>
+</head>
+<body id="top">
+<header><nav aria-label="Page"><a class="logo" href="#top">Interval</a><a href="#method">How it works</a><a href="#faceit">FACEIT data</a><a href="#privacy">Privacy</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">Personal CS2 performance coach</div><h1>Does practice carry over <span>into matches?</span></h1>
+<p class="lead">Interval is a personal Windows app that compares KovaaK’s training with completed Counter-Strike 2 matches. It helps one player decide what to practice next and check whether it helped.</p></div>
+<figure>
+<div class="row"><h3>Six weeks of practice</h3><span class="meta">Illustrative data</span></div>
+<div class="switch" role="group" aria-label="Example metric"><button type="button" aria-pressed="true" data-mode="practice">Training score</button><button type="button" aria-pressed="false" data-mode="match">Match ADR</button></div>
+<svg viewBox="0 0 440 170" role="img" aria-labelledby="plotLabel">
+<title id="plotLabel">Sample weekly training scores rise from 510 to 620.</title>
+<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#bff37b" stop-opacity=".24"/><stop offset="1" stop-color="#bff37b" stop-opacity=".01"/></linearGradient></defs>
+<path d="M10 18H430M10 62H430M10 106H430M10 150H430" stroke="#394640" stroke-dasharray="3 5"/>
+<path id="area" fill="url(#fade)" d=""/>
+<polyline id="line" stroke="#c0f279" stroke-width="3" stroke-linejoin="round" fill="none"/>
+<g id="values"></g>
+</svg>
+<div class="ends"><span>Week 1</span><span>Week 6</span></div>
+<figcaption aria-live="polite" id="reading"><strong>Training score rose.</strong> The weekly average for one scenario climbed from 510 to 620. Compare that with match ADR.</figcaption>
+</figure>
+</section>
+<article id="method">
+<div><div class="eyebrow">How it works</div><h2>One question at a time</h2></div>
+<div>
+<div class="step"><h3>Compare like with like</h3><p>Interval reads local KovaaK’s results and CS2 replays after play. It tracks each scenario separately and keeps Premier and FACEIT match histories distinct.</p></div>
+<div class="step"><h3>Look for a pattern</h3><p>For example, does a short warm-up coincide with better opening rounds? Interval checks how many sessions support the pattern and shows how uncertain the difference is. Missing training records leave open the possibility of another warm-up.</p></div>
+<div class="step"><h3>Test a change</h3><p>The player can record a new routine, log how often they followed it and review later results. A change in performance alone cannot establish what caused it.</p></div>
+</div></article>
+<article id="faceit"><div><div class="eyebrow">FACEIT data</div><h2>Planned API use</h2></div>
+<div><p>With developer access, the Windows app can use the <a href="https://docs.faceit.com/docs/data-api/data">official FACEIT Data API</a> to look up the configured player and retrieve match history, map results, available match statistics, and current skill level and ELO.</p><p>The player uses these records for personal analysis after matches. Demo downloads require separate authorization. Interval provides no live competitive assistance.</p><p>Interval is an independent personal project with no affiliation with FACEIT, Valve or KovaaK’s.</p></div></article>
+<article id="privacy"><div><div class="eyebrow">Privacy</div><h2>Where the data lives</h2></div>
+<div><p><strong>This public page</strong> contains an illustrative example. It has no sign-in, tracking scripts or connection to the player’s dashboard. The hosting provider may process standard web requests.</p><p><strong>The Windows app</strong> stores training history, match records, replays and coaching notes on the player’s PC. Windows protects saved API credentials. When configured, the app sends the identifiers and credentials needed for requests directly to the relevant service.</p><p>Reports are saved locally. The player chooses whether to share a report for review. The app does not automatically send gameplay data to an AI service.</p></div></article>
+</main>
+<footer><div class="foot"><span>Interval · Personal CS2 Performance Coach</span><a href="#top">Back to top</a></div></footer>
+<script>
+const example = {
+ practice: {values:[510,548,533,584,592,620],base:480,scale:.80,label:"Sample weekly training scores",heading:"Training score rose.",text:"The weekly average for one scenario climbed from 510 to 620. Compare that with match ADR."},
+ match: {values:[74,77,73,76,78,75],base:70,scale:12,label:"Sample weekly average damage per round",heading:"Match performance stayed fairly steady.",text:"Average damage per round (ADR) ranged from 73 to 78. The higher training scores didn’t show up clearly in this match metric."}
+};
+function draw(key) {
+ const d=example[key];
+ const points=d.values.map((n,i)=>[10+i*84,150-(n-d.base)*d.scale]);
+ document.getElementById("line").setAttribute("points",points.join(" "));
+ document.getElementById("area").setAttribute("d","M10,150 L"+points.join(" ")+" L430,150Z");
+ document.getElementById("plotLabel").textContent=d.label+" from weeks 1 to 6, "+d.values.join(", ");
+ const group=document.getElementById("values");
+ group.replaceChildren();
+ points.forEach(([x,y],i)=>{
+  const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  circle.setAttribute("cx",x);circle.setAttribute("cy",y);circle.setAttribute("r",5);circle.setAttribute("stroke","#15211d");circle.setAttribute("stroke-width",2);circle.setAttribute("fill","#c0f279");
+  const label=document.createElementNS(circle.namespaceURI,"text");
+  label.setAttribute("x",x);label.setAttribute("y",y-14);label.setAttribute("text-anchor","middle");label.setAttribute("fill","#eef4f1");label.setAttribute("font-size","16");label.textContent=d.values[i];
+  group.append(circle,label);
+ });
+ const title=document.createElement("strong");title.textContent=d.heading;
+ document.getElementById("reading").replaceChildren(title," "+d.text);
+ document.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",button.dataset.mode===key));
+}
+document.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>draw(button.dataset.mode)));
+draw("practice");
+</script>
+</body></html>
